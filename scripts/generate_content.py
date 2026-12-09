@@ -199,6 +199,11 @@ def write_generated(library_path: Path, output: Path, content_date: date_type) -
         raise FileExistsError(f"Файл уже существует и не будет перезаписан: {output}")
     library = load_library(library_path)
     payload = generate_payload(library, content_date, output.parent)
+    try:
+        from .gemini_text import apply_gemini_text
+    except ImportError:  # Direct execution
+        from gemini_text import apply_gemini_text
+    payload = apply_gemini_text(payload, content_date)
     errors, warnings = validate_payload(payload, None, require_approved=True)
     for warning in warnings:
         print(f"WARNING: {warning}")
